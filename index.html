@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ConsentClear | Surgical Consent</title>
+    <!-- Modern Typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            /* Healthcare Theme Colors */
+            --primary: #0ea5e9; /* Sky 500 */
+            --primary-hover: #0284c7; /* Sky 600 */
+            --primary-light: #f0f9ff; /* Sky 50 */
+            
+            --success: #10b981; /* Emerald 500 */
+            --success-light: #ecfdf5; /* Emerald 50 */
+            
+            --danger: #ef4444; /* Red 500 */
+            --danger-light: #fef2f2; /* Red 50 */
+            
+            --warning: #f59e0b; /* Amber 500 */
+            --warning-light: #fffbeb; /* Amber 50 */
+            --warning-text: #b45309; /* Amber 700 */
+            
+            --bg-gradient-start: #e0f2fe; /* Sky 100 */
+            --bg-gradient-end: #f0fdf4; /* Green 50 */
+            
+            --card-bg: #ffffff;
+            --text-main: #0f172a; /* Slate 900 */
+            --text-muted: #64748b; /* Slate 500 */
+            --border-color: #e2e8f0; /* Slate 200 */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: fadeInDown 0.6s ease-out;
+        }
+        
+        .header-icon {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+            background: white;
+            width: 80px;
+            height: 80px;
+            line-height: 80px;
+            border-radius: 50%;
+            box-shadow: 0 10px 25px rgba(14, 165, 233, 0.2);
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--text-main);
+            letter-spacing: -0.5px;
+            margin-top: 15px;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-weight: 500;
+            font-size: 1.1rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.05);
+            overflow: hidden;
+            position: relative;
+            min-height: 450px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            padding: 20px 30px;
+            background: #f8fafc;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .progress-step {
+            flex: 1;
+            height: 8px;
+            border-radius: 4px;
+            background: var(--border-color);
+            transition: all 0.4s ease;
+            position: relative;
+        }
+
+        .progress-step.completed {
+            background: var(--success);
+        }
+
+        .progress-step.active {
+            background: var(--primary);
+            box-shadow: 0 0 12px rgba(14, 165, 233, 0.4);
+        }
+
+        .progress-step .flag-indicator {
+            position: absolute;
+            top: -16px;
+            right: 0px;
+            color: var(--warning);
+            font-size: 14px;
+            display: none;
+            filter: drop-shadow(0 2px 2px rgba(0,0,0,0.1));
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .progress-step.flagged .flag-indicator {
+            display: block;
+        }
+
+        /* Content Area */
+        .content-area {
+            padding: 40px;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .step-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Flag Button Enhancement */
+        .flag-btn {
+            background: none;
+            border: 2px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: inherit;
+        }
+
+        .flag-btn:hover {
+            border-color: var(--warning);
+            color: var(--warning);
+        }
+
+        .flag-btn.active {
+            background: var(--warning-light);
+            border-color: var(--warning);
+            color: var(--warning-text);
+        }
+
+        .explanation {
+            background: var(--primary-light);
+            padding: 24px;
+            border-radius: 16px;
+            border-left: 5px solid var(--primary);
+            color: #0369a1; /* Sky 700 */
+            line-height: 1.6;
+            margin-bottom: 35px;
+            font-size: 1.05rem;
+            font-weight: 500;
+            box-shadow: 0 4px 6px rgba(14, 165, 233, 0.05);
+        }
+
+        .question-section {
+            margin-top: 30px;
+        }
+
+        .question-text {
+            font-weight: 700;
+            margin-bottom: 15px;
+            font-size: 1.15rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            background: #ffffff;
+            border: 2px solid var(--border-color);
+            padding: 16px 20px;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .option:hover {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            transform: translateY(-1px);
+        }
+
+        .option.selected {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .option.correct {
+            border-color: var(--success);
+            background: var(--success-light);
+            color: #064e3b;
+        }
+
+        .option.incorrect {
+            border-color: var(--danger);
+            background: var(--danger-light);
+            color: #7f1d1d;
+            animation: shake 0.4s ease-in-out;
+        }
+
+        .option-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 2px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .option.selected .option-icon {
+            border-color: var(--primary);
+            background: var(--primary);
+            color: white;
+        }
+
+        .option.correct .option-icon {
+            border-color: var(--success);
+            background: var(--success);
+            color: white;
+        }
+
+        .option.incorrect .option-icon {
+            border-color: var(--danger);
+            background: var(--danger);
+            color: white;
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 16px 20px;
+            border-radius: 12px;
+            display: none;
+            font-weight: 600;
+            animation: slideUp 0.3s ease-out forwards;
+        }
+
+        .feedback.success {
+            display: flex;
+            background: var(--success-light);
+            color: #065f46;
+            gap: 12px;
+            align-items: center;
+            border: 1px solid #a7f3d0;
+        }
+
+        .feedback.error {
+            display: flex;
+            background: var(--danger-light);
+            color: #9f1239;
+            gap: 12px;
+            align-items: flex-start;
+            border: 1px solid #fecaca;
+        }
+
+        .actions {
+            margin-top: 35px;
+            display: flex;
+            justify-content: flex-end;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 14px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-family: inherit;
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+        }
+
+        .btn:hover:not(:disabled) {
+            background: var(--primary-hover);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 16px rgba(14, 165, 233, 0.4);
+        }
+
+        .btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            background: var(--border-color);
+            color: var(--text-muted);
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* Summary Screen */
+        .summary-screen {
+            text-align: center;
+            padding: 20px 0;
+            animation: fadeIn 0.5s;
+        }
+        
+        .success-icon {
+            font-size: 5rem;
+            color: var(--success);
+            margin-bottom: 20px;
+            filter: drop-shadow(0 10px 15px rgba(16, 185, 129, 0.2));
+        }
+
+        .summary-stats {
+            display: flex;
+            gap: 25px;
+            justify-content: center;
+            margin: 35px 0;
+        }
+
+        .stat-card {
+            background: #f8fafc;
+            padding: 25px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            min-width: 160px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .flagged-list {
+            text-align: left;
+            background: var(--warning-light);
+            padding: 25px;
+            border-radius: 16px;
+            border: 1px solid #fde68a;
+            margin-bottom: 30px;
+            display: none;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.05);
+        }
+
+        .flagged-list h3 {
+            color: var(--warning-text);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.2rem;
+        }
+
+        .flagged-list ul {
+            list-style: none;
+            padding-left: 5px;
+        }
+
+        .flagged-list li {
+            margin-bottom: 10px;
+            color: #92400e;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-weight: 500;
+            background: white;
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 1px solid #fef3c7;
+        }
+        
+        .timestamp {
+            background: #f1f5f9;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-top: 10px;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            50% { transform: translateX(6px); }
+            75% { transform: translateX(-6px); }
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 600px) {
+            .content-area { padding: 25px; }
+            .header h1 { font-size: 1.8rem; }
+            .step-title {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            .summary-stats { flex-direction: column; gap: 15px; }
+            .stat-card { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <div class="header-icon"><i class="fa-solid fa-file-medical"></i></div>
+            <h1>ConsentClear</h1>
+            <p>Understand your procedure before signing, step by step</p>
+        </div>
+
+        <div class="card">
+            <!-- Progress Bar -->
+            <div id="progress-container" class="progress-container"></div>
+            
+            <!-- Dynamic Content -->
+            <div id="content-container" class="content-area"></div>
+        </div>
+    </div>
+
+    <script>
+        // Consent flow data
+        const consentData = [
+            {
+                id: 1,
+                title: "Procedure Description",
+                explanation: "You are consenting to the specific surgery listed in your medical documents. If the surgeon encounters an unexpected and dangerous issue during the operation, they are authorized to address it immediately to safely avoid requiring a second surgery later.",
+                question: "If the surgeon finds an unexpected problem during your surgery, what are they allowed to do?",
+                options: [
+                    "Ignore it and only perform the originally planned surgery",
+                    "Fix it immediately if it's medically necessary to keep you safe",
+                    "Wake you up during surgery to ask for permission",
+                    "Cancel the entire surgery immediately"
+                ],
+                correctAnswer: 1,
+                errorFeedback: "Incorrect. To avoid putting you through multiple dangerous surgeries, the surgeon is authorized to address unexpected and necessary medical issues right then."
+            },
+            {
+                id: 2,
+                title: "Risks and Complications",
+                explanation: "No medical procedure is 100% guaranteed. Possible complications include infection, excessive bleeding, or a negative reaction to medication. Furthermore, the overall outcome might not be perfectly what you originally desired, despite the surgical team's utmost best efforts.",
+                question: "Which of the following is true about your upcoming surgery?",
+                options: [
+                    "A perfect surgical outcome is legally guaranteed",
+                    "There are zero risks thanks to modern hospital technology",
+                    "All surgeries carry some level of risk and results may vary",
+                    "Only major heart surgeries carry any serious risks"
+                ],
+                correctAnswer: 2,
+                errorFeedback: "That's not correct. All surgeries carry some basic level of risk (like infection or bleeding), and perfect results cannot be 100% guaranteed."
+            },
+            {
+                id: 3,
+                title: "Anesthesia Authorization",
+                explanation: "Anesthesia keeps you safely pain-free and asleep during the procedure. A specialized doctor (the Anesthesiologist) will evaluate your medical history and choose the safest option. While anesthesia is generally very safe today, rare risks like breathing issues or allergic reactions do securely exist.",
+                question: "Who will choose the specific type of anesthesia you receive?",
+                options: [
+                    "The hospital receptionist upon your arrival",
+                    "An anesthesia specialist after carefully evaluating your health",
+                    "You will pick randomly from a printed menu",
+                    "The insurance provider"
+                ],
+                correctAnswer: 1,
+                errorFeedback: "This is a highly specialized decision. An anesthesia specialist will carefully review your history and scientifically determine the safest option for you."
+            },
+            {
+                id: 4,
+                title: "Blood Transfusion Consent",
+                explanation: "If you lose significant blood during the surgery, you might need a blood transfusion to maintain safe vital levels. Donated blood is rigorously screened and tested for safety, but extremely minor risks like allergic reactions remain. It is strictly only given if absolutely necessary.",
+                question: "When would the surgical team administer a blood transfusion?",
+                options: [
+                    "Only when it is strictly medically necessary for your safety",
+                    "It is routinely given during every single hospital surgery",
+                    "Only if you specifically request it before waking up",
+                    "Never under any circumstances"
+                ],
+                correctAnswer: 0,
+                errorFeedback: "The surgical team only performs blood transfusions when they determine it's absolutely medically necessary to successfully replace lost blood."
+            }
+        ];
+
+        // Application State
+        let currentStepIndex = 0;
+        let flaggedItems = new Set();
+        let selectedOptionIndex = null;
+        let isCorrectAnswered = false;
+
+        // DOM Elements
+        const progressContainer = document.getElementById('progress-container');
+        const contentContainer = document.getElementById('content-container');
+
+        // Render functions
+        function renderProgress() {
+            if (currentStepIndex >= consentData.length) {
+                progressContainer.style.display = 'none';
+                return;
+            }
+            progressContainer.style.display = 'flex';
+            let html = '';
+            for(let i=0; i<consentData.length; i++) {
+                let classes = ['progress-step'];
+                if (i < currentStepIndex) classes.push('completed');
+                else if (i === currentStepIndex) classes.push('active');
+                
+                if (flaggedItems.has(i)) classes.push('flagged');
+
+                html += `
+                    <div class="${classes.join(' ')}">
+                        <i class="fa-solid fa-flag flag-indicator"></i>
+                    </div>
+                `;
+            }
+            progressContainer.innerHTML = html;
+        }
+
+        function renderContent() {
+            if (currentStepIndex >= consentData.length) {
+                renderSummary();
+                return;
+            }
+
+            const step = consentData[currentStepIndex];
+            const isFlagged = flaggedItems.has(currentStepIndex);
+
+            // Generate options
+            let optionsHtml = '';
+            step.options.forEach((opt, idx) => {
+                let optClass = 'option';
+                let iconHtml = '';
+                
+                if (selectedOptionIndex !== null) {
+                    if (idx === step.correctAnswer && isCorrectAnswered) {
+                        optClass += ' correct';
+                        iconHtml = '<i class="fa-solid fa-check"></i>';
+                    } else if (idx === selectedOptionIndex && !isCorrectAnswered) {
+                        optClass += ' incorrect';
+                        iconHtml = '<i class="fa-solid fa-xmark"></i>';
+                    }
+                }
+                
+                if(!iconHtml) {
+                    iconHtml = `<span>${String.fromCharCode(65 + idx)}</span>`;
+                }
+
+                optionsHtml += `
+                    <div class="${optClass}" onclick="selectOption(${idx})" role="button" tabindex="0">
+                        <div class="option-icon">${iconHtml}</div>
+                        <div>${opt}</div>
+                    </div>
+                `;
+            });
+
+            // Generate Flag Button
+            const flagBtnClass = isFlagged ? 'flag-btn active' : 'flag-btn';
+            const flagBtnText = isFlagged ? 'Flagged for Doctor' : 'Flag for Doctor';
+            const flagBtnIcon = isFlagged ? 'fa-solid fa-flag' : 'fa-regular fa-flag';
+
+            // Insert HTML
+            contentContainer.innerHTML = `
+                <div class="step-title">
+                    <span>${currentStepIndex + 1}. ${step.title}</span>
+                    <button class="${flagBtnClass}" onclick="toggleFlag()">
+                        <i class="${flagBtnIcon}"></i> ${flagBtnText}
+                    </button>
+                </div>
+                
+                <div class="explanation">
+                    <i class="fa-solid fa-circle-info" style="margin-right: 8px; font-size: 1.2rem;"></i>
+                    ${step.explanation}
+                </div>
+
+                <div class="question-section">
+                    <div class="question-text">
+                        <i class="fa-solid fa-clipboard-question" style="color: var(--primary); font-size: 1.4rem;"></i>
+                        Comprehension Check: ${step.question}
+                    </div>
+                    <div class="options-list">
+                        ${optionsHtml}
+                    </div>
+                    
+                    <div id="feedback-msg" class="feedback"></div>
+
+                    <div class="actions">
+                        <button class="btn" id="next-btn" onclick="nextStep()" ${!isCorrectAnswered ? 'disabled' : ''}>
+                            Continue <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            // Re-render feedback if an answer has been selected
+            if(selectedOptionIndex !== null) {
+                showFeedback(!isCorrectAnswered ? step.errorFeedback : 'Correct! You have understood this clause. Please continue.', isCorrectAnswered);
+            }
+        }
+
+        // Interactivity
+        function selectOption(idx) {
+            if (isCorrectAnswered) return; // Lock options after correct answer
+            const step = consentData[currentStepIndex];
+            selectedOptionIndex = idx;
+            
+            isCorrectAnswered = (idx === step.correctAnswer);
+            renderContent();
+        }
+
+        function showFeedback(msg, isSuccess) {
+            const fb = document.getElementById('feedback-msg');
+            fb.className = `feedback ${isSuccess ? 'success' : 'error'}`;
+            fb.innerHTML = `
+                <i class="fa-solid ${isSuccess ? 'fa-circle-check' : 'fa-triangle-exclamation'}" style="font-size: 1.2rem;"></i>
+                <span>${msg}</span>
+            `;
+            fb.style.display = 'flex';
+        }
+
+        function toggleFlag() {
+            if (flaggedItems.has(currentStepIndex)) {
+                flaggedItems.delete(currentStepIndex);
+            } else {
+                flaggedItems.add(currentStepIndex);
+            }
+            renderProgress();
+            renderContent();
+        }
+
+        function nextStep() {
+            if (isCorrectAnswered) {
+                // Remove out animations before changing state
+                currentStepIndex++;
+                selectedOptionIndex = null;
+                isCorrectAnswered = false;
+                renderProgress();
+                renderContent();
+            }
+        }
+
+        function renderSummary() {
+            const timestamp = new Date().toLocaleString();
+            let flaggedHtml = '';
+            
+            if (flaggedItems.size > 0) {
+                let items = '';
+                flaggedItems.forEach(idx => {
+                    items += `<li><i class="fa-solid fa-arrow-right" style="color: var(--warning); margin-top: 4px;"></i> ${consentData[idx].title}</li>`;
+                });
+                
+                flaggedHtml = `
+                    <div class="flagged-list" style="display: block;">
+                        <h3><i class="fa-solid fa-triangle-exclamation"></i> Items Flagged for Doctor</h3>
+                        <p style="font-size: 0.95rem; margin-bottom: 15px; color: #92400e;">Please actively discuss these specific sections with your healthcare provider before signing the official hospital form.</p>
+                        <ul>${items}</ul>
+                    </div>
+                `;
+            }
+
+            contentContainer.innerHTML = `
+                <div class="summary-screen">
+                    <i class="fa-solid fa-clipboard-check success-icon"></i>
+                    <h2>Review Complete</h2>
+                    <p style="color: var(--text-muted); margin-top: 10px; font-size: 1.1rem;">You have successfully reviewed all the necessary consent clauses.</p>
+                    
+                    <div class="summary-stats">
+                        <div class="stat-card">
+                            <div class="stat-value">${consentData.length}</div>
+                            <div class="stat-label">Clauses Reviewed</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" style="${flaggedItems.size > 0 ? 'color: var(--warning)' : 'color: var(--success)'}">${flaggedItems.size}</div>
+                            <div class="stat-label">Flagged Issues</div>
+                        </div>
+                    </div>
+
+                    ${flaggedHtml}
+
+                    <div class="timestamp">
+                        <i class="fa-solid fa-clock-rotate-left"></i> Completed accurately on ${timestamp}
+                    </div>
+
+                    <div class="actions" style="justify-content: center; margin-top: 40px; border-top: none;">
+                        <button class="btn" onclick="location.reload()">
+                            <i class="fa-solid fa-rotate-right"></i> Restart Review
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Initialize application
+        renderProgress();
+        renderContent();
+    </script>
+</body>
+</html>
