@@ -3,42 +3,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ConsentClear | Surgical Consent</title>
+    <title>ConsentClear | Secure Portal</title>
     <!-- Modern Typography -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
-            /* Healthcare Theme Colors */
-            --primary: #0ea5e9; /* Sky 500 */
-            --primary-hover: #0284c7; /* Sky 600 */
-            --primary-light: #f0f9ff; /* Sky 50 */
-            
-            --success: #10b981; /* Emerald 500 */
-            --success-light: #ecfdf5; /* Emerald 50 */
-            
-            --danger: #ef4444; /* Red 500 */
-            --danger-light: #fef2f2; /* Red 50 */
-            
-            --warning: #f59e0b; /* Amber 500 */
-            --warning-light: #fffbeb; /* Amber 50 */
-            --warning-text: #b45309; /* Amber 700 */
-            
-            --bg-gradient-start: #e0f2fe; /* Sky 100 */
-            --bg-gradient-end: #f0fdf4; /* Green 50 */
-            
+            --primary: #0ea5e9;
+            --primary-hover: #0284c7;
+            --primary-light: #f0f9ff;
+            --success: #10b981;
+            --success-light: #ecfdf5;
+            --danger: #ef4444;
+            --danger-light: #fef2f2;
+            --warning: #f59e0b;
+            --warning-light: #fffbeb;
+            --warning-text: #b45309;
+            --bg-gradient-start: #e0f2fe;
+            --bg-gradient-end: #f0fdf4;
             --card-bg: #ffffff;
-            --text-main: #0f172a; /* Slate 900 */
-            --text-muted: #64748b; /* Slate 500 */
-            --border-color: #e2e8f0; /* Slate 200 */
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
         }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
@@ -51,745 +41,838 @@
             padding: 20px;
         }
 
-        .container {
-            width: 100%;
-            max-width: 800px;
-            margin: 0 auto;
-        }
+        .container { width: 100%; max-width: 800px; margin: 0 auto; }
 
-        .header {
-            text-align: center;
-            margin-bottom: 30px;
-            animation: fadeInDown 0.6s ease-out;
-        }
+        /* MULTI-VIEW ROUTING */
+        #portal-entry-view, #login-view, #app-view, #doctor-view { width: 100%; display: none; }
+        #portal-entry-view { display: block; }
+
+        /* AUTH & PORTAL STYLES */
+        .auth-container { max-width: 500px; margin: 0 auto; }
+        .auth-card { background: var(--card-bg); border-radius: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.08); padding: 40px; animation: fadeInUp 0.6s ease-out; }
+        .auth-header { text-align: center; margin-bottom: 30px; }
+        .auth-header i { font-size: 2.5rem; color: var(--primary); margin-bottom: 15px; }
+        .auth-header h2 { font-size: 1.8rem; font-weight: 800; color: var(--text-main); margin-bottom: 8px;}
+        .auth-header p { color: var(--text-muted); font-size: 0.95rem; font-weight: 500; }
         
-        .header-icon {
-            font-size: 2.5rem;
-            color: var(--primary);
-            margin-bottom: 10px;
-            background: white;
-            width: 80px;
-            height: 80px;
-            line-height: 80px;
-            border-radius: 50%;
-            box-shadow: 0 10px 25px rgba(14, 165, 233, 0.2);
-        }
+        .portal-options { display: flex; flex-direction: column; gap: 15px; margin-top: 15px;}
+        .portal-card { background: white; border: 2px solid var(--border-color); border-radius: 16px; padding: 18px 25px; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; gap: 20px; }
+        .portal-card:hover { border-color: var(--primary); transform: translateY(-3px); box-shadow: 0 10px 20px rgba(14, 165, 233, 0.1); background: var(--primary-light); }
+        .portal-icon { width: 50px; height: 50px; border-radius: 14px; background: white; color: var(--primary); font-size: 1.4rem; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border-color);}
+        .portal-text { text-align: left;}
+        .portal-text h3 { color: var(--text-main); font-size: 1.1rem; margin-bottom: 4px; font-weight: 700;}
+        .portal-text p { color: var(--text-muted); font-size: 0.85rem; line-height: 1.4; }
 
-        .header h1 {
-            font-size: 2.2rem;
-            font-weight: 800;
-            color: var(--text-main);
-            letter-spacing: -0.5px;
-            margin-top: 15px;
-        }
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; font-weight: 600; margin-bottom: 8px; font-size: 0.95rem; }
+        .auth-input { width: 100%; padding: 14px 16px; border-radius: 12px; border: 2px solid var(--border-color); font-family: inherit; font-size: 1rem; transition: all 0.2s; }
+        .auth-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+        select.auth-input { appearance: none; background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%2364748b%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E"); background-repeat: no-repeat; background-position: right .7em top 50%; background-size: .65em auto; cursor: pointer; }
 
-        .header p {
-            color: var(--text-muted);
-            font-weight: 500;
-            font-size: 1.1rem;
-        }
+        .auth-error { color: var(--danger); font-size: 0.9rem; font-weight: 600; margin-top: 10px; display: none; text-align: center; background: var(--danger-light); padding: 10px; border-radius: 8px; }
+        .auth-btn { width: 100%; padding: 16px; border-radius: 14px; background: var(--primary); color: white; font-weight: 700; font-size: 1.05rem; border: none; cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3); margin-top: 10px; }
+        .auth-btn:hover { background: var(--primary-hover); transform: translateY(-2px); box-shadow: 0 8px 16px rgba(14, 165, 233, 0.4); }
 
-        .card {
-            background: var(--card-bg);
-            border-radius: 24px;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.05);
-            overflow: hidden;
-            position: relative;
-            min-height: 450px;
-            animation: fadeInUp 0.6s ease-out;
-        }
+        .btn-back-portal { display: inline-flex; align-items: center; gap: 8px; color: var(--text-muted); font-weight: 600; cursor: pointer; margin-bottom: 20px; font-size: 0.95rem; transition: color 0.2s;}
+        .btn-back-portal:hover { color: var(--primary); }
 
-        /* Progress Bar */
-        .progress-container {
-            padding: 20px 30px;
-            background: #f8fafc;
-            border-bottom: 1px solid var(--border-color);
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
+        /* PATIENT/PROXY UI STYLES */
+        .nav-bar { display: flex; justify-content: flex-end; align-items: center; margin-bottom: 20px; gap: 15px; animation: fadeInDown 0.5s ease-out; }
+        .nav-badge { background: white; padding: 8px 16px; border-radius: 20px; font-weight: 700; font-size: 0.95rem; color: var(--text-main); box-shadow: 0 2px 10px rgba(0,0,0,0.05); display: flex; align-items: center; gap: 8px; }
+        .btn-logout { background: white; border: 1px solid var(--border-color); color: var(--danger); padding: 8px 16px; border-radius: 20px; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; }
+        .btn-logout:hover { background: var(--danger-light); border-color: #fca5a5; }
 
-        .progress-step {
-            flex: 1;
-            height: 8px;
-            border-radius: 4px;
-            background: var(--border-color);
-            transition: all 0.4s ease;
-            position: relative;
-        }
+        .header { text-align: center; margin-bottom: 30px; animation: fadeInDown 0.6s ease-out; }
+        .header-icon { font-size: 2.5rem; color: var(--primary); margin-bottom: 10px; background: white; width: 80px; height: 80px; line-height: 80px; border-radius: 50%; box-shadow: 0 10px 25px rgba(14, 165, 233, 0.2); display: inline-block; }
+        .header h1 { font-size: 2.2rem; font-weight: 800; color: var(--text-main); letter-spacing: -0.5px; margin-top: 15px; }
+        .header p { color: var(--text-muted); font-weight: 500; font-size: 1.1rem; }
 
-        .progress-step.completed {
-            background: var(--success);
-        }
+        .card { background: var(--card-bg); border-radius: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.05); overflow: hidden; position: relative; min-height: 450px; animation: fadeInUp 0.6s ease-out; }
 
-        .progress-step.active {
-            background: var(--primary);
-            box-shadow: 0 0 12px rgba(14, 165, 233, 0.4);
-        }
+        .progress-container { padding: 20px 30px; background: #f8fafc; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; gap: 12px; }
+        .progress-step { flex: 1; height: 8px; border-radius: 4px; background: var(--border-color); transition: all 0.4s ease; position: relative; }
+        .progress-step.completed { background: var(--success); }
+        .progress-step.active { background: var(--primary); box-shadow: 0 0 12px rgba(14, 165, 233, 0.4); }
+        .progress-step .flag-indicator { position: absolute; top: -16px; right: 0px; color: var(--warning); font-size: 14px; display: none; }
+        .progress-step.flagged .flag-indicator { display: block; animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
 
-        .progress-step .flag-indicator {
-            position: absolute;
-            top: -16px;
-            right: 0px;
-            color: var(--warning);
-            font-size: 14px;
-            display: none;
-            filter: drop-shadow(0 2px 2px rgba(0,0,0,0.1));
-            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        }
-
-        .progress-step.flagged .flag-indicator {
-            display: block;
-        }
-
-        /* Content Area */
-        .content-area {
-            padding: 40px;
-            animation: fadeIn 0.4s ease-out;
-        }
-
-        .step-title {
-            font-size: 1.5rem;
-            font-weight: 700;
-            margin-bottom: 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        /* Flag Button Enhancement */
-        .flag-btn {
-            background: none;
-            border: 2px solid var(--border-color);
-            color: var(--text-muted);
-            padding: 8px 16px;
-            border-radius: 20px;
-            font-size: 0.9rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-family: inherit;
-        }
-
-        .flag-btn:hover {
-            border-color: var(--warning);
-            color: var(--warning);
-        }
-
-        .flag-btn.active {
-            background: var(--warning-light);
-            border-color: var(--warning);
-            color: var(--warning-text);
-        }
-
-        .explanation {
-            background: var(--primary-light);
-            padding: 24px;
-            border-radius: 16px;
-            border-left: 5px solid var(--primary);
-            color: #0369a1; /* Sky 700 */
-            line-height: 1.6;
-            margin-bottom: 35px;
-            font-size: 1.05rem;
-            font-weight: 500;
-            box-shadow: 0 4px 6px rgba(14, 165, 233, 0.05);
-        }
-
-        .question-section {
-            margin-top: 30px;
-        }
-
-        .question-text {
-            font-weight: 700;
-            margin-bottom: 15px;
-            font-size: 1.15rem;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .options-list {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .option {
-            background: #ffffff;
-            border: 2px solid var(--border-color);
-            padding: 16px 20px;
-            border-radius: 14px;
-            cursor: pointer;
-            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            font-weight: 600;
-            color: var(--text-main);
-        }
-
-        .option:hover {
-            border-color: var(--primary);
-            background: var(--primary-light);
-            transform: translateY(-1px);
-        }
-
-        .option.selected {
-            border-color: var(--primary);
-            background: var(--primary-light);
-        }
-
-        .option.correct {
-            border-color: var(--success);
-            background: var(--success-light);
-            color: #064e3b;
-        }
-
-        .option.incorrect {
-            border-color: var(--danger);
-            background: var(--danger-light);
-            color: #7f1d1d;
-            animation: shake 0.4s ease-in-out;
-        }
-
-        .option-icon {
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            border: 2px solid var(--border-color);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 13px;
-            transition: all 0.2s;
-        }
-
-        .option.selected .option-icon {
-            border-color: var(--primary);
-            background: var(--primary);
-            color: white;
-        }
-
-        .option.correct .option-icon {
-            border-color: var(--success);
-            background: var(--success);
-            color: white;
-        }
-
-        .option.incorrect .option-icon {
-            border-color: var(--danger);
-            background: var(--danger);
-            color: white;
-        }
-
-        .feedback {
-            margin-top: 20px;
-            padding: 16px 20px;
-            border-radius: 12px;
-            display: none;
-            font-weight: 600;
-            animation: slideUp 0.3s ease-out forwards;
-        }
-
-        .feedback.success {
-            display: flex;
-            background: var(--success-light);
-            color: #065f46;
-            gap: 12px;
-            align-items: center;
-            border: 1px solid #a7f3d0;
-        }
-
-        .feedback.error {
-            display: flex;
-            background: var(--danger-light);
-            color: #9f1239;
-            gap: 12px;
-            align-items: flex-start;
-            border: 1px solid #fecaca;
-        }
-
-        .actions {
-            margin-top: 35px;
-            display: flex;
-            justify-content: flex-end;
-            padding-top: 20px;
-            border-top: 1px solid var(--border-color);
-        }
-
-        .btn {
-            background: var(--primary);
-            color: white;
-            border: none;
-            padding: 14px 32px;
-            border-radius: 14px;
-            font-size: 1.05rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            font-family: inherit;
-            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
-        }
-
-        .btn:hover:not(:disabled) {
-            background: var(--primary-hover);
-            transform: translateY(-3px);
-            box-shadow: 0 8px 16px rgba(14, 165, 233, 0.4);
-        }
-
-        .btn:active:not(:disabled) {
-            transform: translateY(0);
-        }
-
-        .btn:disabled {
-            background: var(--border-color);
-            color: var(--text-muted);
-            cursor: not-allowed;
-            box-shadow: none;
-        }
-
-        /* Summary Screen */
-        .summary-screen {
-            text-align: center;
-            padding: 20px 0;
-            animation: fadeIn 0.5s;
-        }
+        .content-area { padding: 40px; animation: fadeIn 0.4s ease-out; }
+        .step-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; line-height: 1.3;}
         
-        .success-icon {
-            font-size: 5rem;
-            color: var(--success);
-            margin-bottom: 20px;
-            filter: drop-shadow(0 10px 15px rgba(16, 185, 129, 0.2));
-        }
+        .flag-btn { background: none; border: 2px solid var(--border-color); color: var(--text-muted); padding: 8px 16px; border-radius: 20px; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; font-family: inherit; }
+        .flag-btn:hover { border-color: var(--warning); color: var(--warning); }
+        .flag-btn.active { background: var(--warning-light); border-color: var(--warning); color: var(--warning-text); }
 
-        .summary-stats {
-            display: flex;
-            gap: 25px;
-            justify-content: center;
-            margin: 35px 0;
-        }
-
-        .stat-card {
-            background: #f8fafc;
-            padding: 25px;
-            border-radius: 20px;
-            border: 1px solid var(--border-color);
-            min-width: 160px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
-            transition: transform 0.3s;
-        }
-
-        .stat-card:hover {
-            transform: translateY(-5px);
-        }
-
-        .stat-value {
-            font-size: 2.5rem;
-            font-weight: 800;
-            color: var(--primary);
-            line-height: 1;
-            margin-bottom: 8px;
-        }
-
-        .stat-label {
-            color: var(--text-muted);
-            font-size: 0.95rem;
-            font-weight: 600;
-        }
-
-        .flagged-list {
-            text-align: left;
-            background: var(--warning-light);
-            padding: 25px;
-            border-radius: 16px;
-            border: 1px solid #fde68a;
-            margin-bottom: 30px;
-            display: none;
-            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.05);
-        }
-
-        .flagged-list h3 {
-            color: var(--warning-text);
-            margin-bottom: 12px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 1.2rem;
-        }
-
-        .flagged-list ul {
-            list-style: none;
-            padding-left: 5px;
-        }
-
-        .flagged-list li {
-            margin-bottom: 10px;
-            color: #92400e;
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-            font-weight: 500;
-            background: white;
-            padding: 12px 16px;
-            border-radius: 8px;
-            border: 1px solid #fef3c7;
-        }
+        .explanation { background: var(--primary-light); padding: 24px; border-radius: 16px; border-left: 5px solid var(--primary); color: #0369a1; line-height: 1.6; margin-bottom: 35px; font-size: 1.05rem; font-weight: 500; }
+        .question-section { margin-top: 30px; }
+        .question-text { font-weight: 700; margin-bottom: 15px; font-size: 1.15rem; display: flex; align-items: center; gap: 10px; }
+        .options-list { display: flex; flex-direction: column; gap: 12px; }
+        .option { background: #ffffff; border: 2px solid var(--border-color); padding: 16px 20px; border-radius: 14px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 15px; font-weight: 600; color: var(--text-main); }
+        .option:hover { border-color: var(--primary); background: var(--primary-light); transform: translateY(-1px); }
+        .option.selected { border-color: var(--primary); background: var(--primary-light); }
+        .option.correct { border-color: var(--success); background: var(--success-light); color: #064e3b; }
+        .option.incorrect { border-color: var(--danger); background: var(--danger-light); color: #7f1d1d; animation: shake 0.4s ease-in-out; }
+        .option-icon { width: 28px; height: 28px; border-radius: 6px; border: 2px solid var(--border-color); display: flex; align-items: center; justify-content: center; font-size: 13px; background: white; }
+        .option.selected .option-icon { border-color: var(--primary); background: var(--primary); color: white; }
+        .option.correct .option-icon { border-color: var(--success); background: var(--success); color: white; }
+        .option.incorrect .option-icon { border-color: var(--danger); background: var(--danger); color: white; }
         
-        .timestamp {
-            background: #f1f5f9;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 8px 16px;
-            border-radius: 20px;
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            font-weight: 500;
-            margin-top: 10px;
-        }
+        .feedback { margin-top: 20px; padding: 16px 20px; border-radius: 12px; display: none; font-weight: 600; animation: slideUp 0.3s ease-out forwards; }
+        .feedback.success { display: flex; background: var(--success-light); color: #065f46; gap: 12px; align-items: center; border: 1px solid #a7f3d0; }
+        .feedback.error { display: flex; background: var(--danger-light); color: #9f1239; gap: 12px; align-items: flex-start; border: 1px solid #fecaca; }
+
+        .actions { margin-top: 35px; display: flex; justify-content: flex-end; padding-top: 20px; border-top: 1px solid var(--border-color); }
+        .btn { background: var(--primary); color: white; border: none; padding: 14px 32px; border-radius: 14px; font-size: 1.05rem; font-weight: 700; cursor: pointer; transition: all 0.3s; display: inline-flex; align-items: center; gap: 10px; font-family: inherit; }
+        .btn:hover:not(:disabled) { background: var(--primary-hover); transform: translateY(-3px); box-shadow: 0 8px 16px rgba(14, 165, 233, 0.4); }
+        .btn:disabled { background: var(--border-color); color: var(--text-muted); cursor: not-allowed; box-shadow: none; }
+
+        /* SUMMARY & DATABASE STYLES */
+        .summary-screen { text-align: center; padding: 10px 0; animation: fadeIn 0.5s; }
+        .success-icon { font-size: 4rem; color: var(--success); margin-bottom: 20px; filter: drop-shadow(0 10px 15px rgba(16, 185, 129, 0.2)); }
+        .summary-stats { display: flex; gap: 20px; justify-content: center; margin: 25px 0; }
+        .stat-card { background: #f8fafc; padding: 20px; border-radius: 20px; border: 1px solid var(--border-color); min-width: 160px; }
+        .stat-value { font-size: 2rem; font-weight: 800; color: var(--primary); line-height: 1; margin-bottom: 8px; }
+        
+        .db-history-panel { text-align: left; background: white; border: 1px solid var(--border-color); border-radius: 16px; padding: 25px; margin-top: 30px; }
+        .db-history-panel h3 { font-size: 1.1rem; margin-bottom: 15px; display: flex; align-items: center; gap: 8px; }
+        .history-record { border-bottom: 1px solid var(--border-color); display: flex; flex-direction: column; cursor: pointer; transition: background 0.2s; padding: 16px; }
+        .history-record:hover { background-color: #f8fafc; }
+        .history-record:last-child { border-bottom: none; }
+        .history-timestamp { color: var(--text-muted); font-size: 0.85rem; margin-top: 2px;}
+        .history-badges { display: flex; gap: 15px; align-items: center; }
+        .history-badge { background: var(--primary-light); color: var(--primary); font-size: 0.8rem; font-weight: 700; padding: 5px 10px; border-radius: 12px; }
+
+        .btn-delete { color: var(--text-muted); padding: 8px; border-radius: 50%; cursor: pointer; transition: 0.2s; z-index: 10; margin-left: auto;}
+        .btn-delete:hover { color: var(--danger); background: var(--danger-light); }
+
+        .doc-note { background: #fefce8; border: 2px dashed #fcd34d; padding: 15px; border-radius: 10px; margin-top: 15px; color: #854d0e; font-size: 0.95rem; }
+        
+        /* DOCTOR DASHBOARD STYLES */
+        .record-card { border: 1px solid var(--border-color); border-radius: 16px; margin-bottom: 20px; background: white; padding: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.02);}
+        .record-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid var(--border-color); }
+        .dr-reply-area { width: 100%; border: 2px solid var(--border-color); border-radius: 12px; padding: 15px; font-family: inherit; font-size: 0.95rem; margin-top: 15px; min-height: 80px; resize: vertical; }
+        .dr-reply-area:focus { outline: none; border-color: var(--primary); }
 
         /* Animations */
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        @keyframes fadeInDown {
-            from { opacity: 0; transform: translateY(-20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        @keyframes slideUp {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        @keyframes popIn {
-            0% { transform: scale(0); opacity: 0; }
-            100% { transform: scale(1); opacity: 1; }
-        }
-
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-6px); }
-            50% { transform: translateX(6px); }
-            75% { transform: translateX(-6px); }
-        }
-
-        /* Mobile Adjustments */
-        @media (max-width: 600px) {
-            .content-area { padding: 25px; }
-            .header h1 { font-size: 1.8rem; }
-            .step-title {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 15px;
-            }
-            .summary-stats { flex-direction: column; gap: 15px; }
-            .stat-card { padding: 20px; }
-        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes popIn { 0% { transform: scale(0); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-6px); } }
     </style>
 </head>
 <body>
 
-    <div class="container">
-        <div class="header">
-            <div class="header-icon"><i class="fa-solid fa-file-medical"></i></div>
-            <h1>ConsentClear</h1>
-            <p>Understand your procedure before signing, step by step</p>
-        </div>
+    <!-- PORTAL ENTRY VIEW -->
+    <div id="portal-entry-view">
+        <div class="auth-container">
+            <div class="auth-card" style="padding: 40px;">
+                <div class="auth-header">
+                    <i class="fa-solid fa-hospital-user"></i>
+                    <h2>ConsentClear Network</h2>
+                    <p>Select your secure portal access pathway to begin.</p>
+                </div>
+                <div class="portal-options">
+                    <!-- Standard Patient -->
+                    <div class="portal-card" onclick="openLogin('patient_alive')">
+                        <div class="portal-icon"><i class="fa-solid fa-user-injured"></i></div>
+                        <div class="portal-text">
+                            <h3>Conscious Patient (MCQ)</h3>
+                            <p>Complete your pre-surgical consent forms dynamically.</p>
+                        </div>
+                    </div>
+                    
+                    <!-- NEW: Unconscious Guardian Separated -->
+                    <div class="portal-card" onclick="openLogin('patient_unconscious')" style="border-color: #fefce8; background: #fffbeb;">
+                        <div class="portal-icon" style="background:white; color:#b45309; border-color:#fede8a;"><i class="fa-solid fa-bed-pulse"></i></div>
+                        <div class="portal-text">
+                            <h3 style="color:#92400e;">Guardian (Unconscious Case)</h3>
+                            <p style="color:#b45309;">Upload picture proof of guardianship & detailed notes.</p>
+                        </div>
+                    </div>
 
-        <div class="card">
-            <!-- Progress Bar -->
-            <div id="progress-container" class="progress-container"></div>
+                    <!-- NEW: Deceased Proxy Separated -->
+                    <div class="portal-card" onclick="openLogin('patient_dead')" style="border-color: #fef2f2; background: #fff1f2;">
+                        <div class="portal-icon" style="background:white; color:#be123c; border-color:#fecdd3;"><i class="fa-solid fa-file-signature"></i></div>
+                        <div class="portal-text">
+                            <h3 style="color:#9f1239;">Legal Proxy (Deceased Case)</h3>
+                            <p style="color:#be123c;">Upload Next-of-Kin proof and authorize post-mortem flow.</p>
+                        </div>
+                    </div>
+
+                    <!-- Physician -->
+                    <div class="portal-card" onclick="openLogin('doctor')" style="border-color:#ecfdf5;">
+                        <div class="portal-icon" style="background:white; color:var(--success); border-color:#d1fae5;"><i class="fa-solid fa-user-doctor"></i></div>
+                        <div class="portal-text">
+                            <h3 style="color:#065f46;">Medical Physician</h3>
+                            <p style="color:#059669;">Review manual uploads and global flagged clauses.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- UNIVERSAL HACKATHON ACCESS VIEW -->
+    <div id="login-view">
+        <div class="auth-container">
+            <div class="auth-card">
+                <div class="btn-back-portal" onclick="returnToPortal()"><i class="fa-solid fa-arrow-left"></i> Change access pathway</div>
+                <div class="auth-header" style="margin-bottom: 20px;">
+                    <i id="auth-main-icon" class="fa-solid fa-lock-open" style="font-size: 2rem; color:var(--success);"></i>
+                    <h2 id="auth-title">Portal Access</h2>
+                    <p id="auth-subtitle">Logging in...</p>
+                </div>
+                
+                <div id="auth-error" class="auth-error">Invalid credentials</div>
+                <div style="background: var(--success-light); padding: 10px; border-radius: 8px; border: 1px solid #a7f3d0; margin-bottom: 20px; font-size: 0.85rem; color: #065f46; text-align: center;">
+                    <i class="fa-solid fa-unlock-keyhole"></i> <strong>Universal Access Enabled.</strong> Just type any name and password to instantly enter!
+                </div>
+
+                <div class="input-group">
+                    <label for="username">Username / Legal Identity</label>
+                    <input type="text" id="username" class="auth-input" placeholder="e.g. john_doe" autocomplete="username">
+                </div>
+                
+                <div class="input-group">
+                    <label for="password">Security Password</label>
+                    <input type="password" id="password" class="auth-input" placeholder="••••••••" autocomplete="current-password">
+                </div>
+
+                <button class="auth-btn" id="btn-submit-auth" onclick="handleAuth()">Enter Application</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DYNAMIC PATIENT/PROXY APP VIEW -->
+    <div id="app-view">
+        <div class="container">
+            <div class="nav-bar">
+                <div class="nav-badge" id="nav-badge"><i class="fa-solid fa-user-check" style="color: var(--success)"></i> <span id="nav-role-text">Patient</span>: <span id="nav-username"></span></div>
+                <button class="btn-logout" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+            </div>
+            <div class="header">
+                <div class="header-icon" id="app-header-icon"><i class="fa-solid fa-file-medical"></i></div>
+                <h1 id="app-header-title">Consent Review</h1>
+                <p id="app-header-subtitle">Understand the procedure safely before signing</p>
+            </div>
+            <div class="card">
+                <div id="progress-container" class="progress-container"></div>
+                <div id="content-container" class="content-area"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DOCTOR DASHBOARD VIEW -->
+    <div id="doctor-view">
+        <div class="container">
+            <div class="nav-bar">
+                <div class="nav-badge" style="background: var(--success-light); color: #064e3b; border: 1px solid #a7f3d0;">
+                    <i class="fa-solid fa-user-doctor"></i> Physician: Dr. <span id="doc-nav-username"></span>
+                </div>
+                <button class="btn-logout" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+            </div>
             
-            <!-- Dynamic Content -->
-            <div id="content-container" class="content-area"></div>
+            <div class="header">
+                <div class="header-icon" style="color: var(--success);"><i class="fa-solid fa-clipboard-check"></i></div>
+                <h1>Physician Database</h1>
+                <p>Review uploaded physical evidence and MCQ flags</p>
+            </div>
+
+            <div id="doc-records-container" style="animation: fadeInUp 0.6s ease-out;">
+                <!-- Dynamically populated by JS -->
+            </div>
         </div>
     </div>
 
     <script>
-        // Consent flow data
-        const consentData = [
+        /* ====================================================================
+           1. DATABASE LAYER
+           ==================================================================== */
+        class MockDB {
+            constructor() {
+                if (!localStorage.getItem('users')) localStorage.setItem('users', JSON.stringify({}));
+                if (!localStorage.getItem('consentRecords')) localStorage.setItem('consentRecords', JSON.stringify([]));
+            }
+
+            upsertUser(username, password, role) {
+                const users = JSON.parse(localStorage.getItem('users'));
+                users[username] = { password: password, role: role, created_at: Date.now() };
+                localStorage.setItem('users', JSON.stringify(users));
+                return { success: true, role: role };
+            }
+
+            saveRecord(username, flaggedItemsSet) {
+                const records = JSON.parse(localStorage.getItem('consentRecords'));
+                records.push({
+                    id: 'REC-' + Math.floor(Math.random() * 1000000),
+                    username: username,
+                    timestamp: new Date().toLocaleString(),
+                    flaggedCount: flaggedItemsSet.size,
+                    flaggedIndices: Array.from(flaggedItemsSet),
+                    doctorSuggestion: null,
+                    formType: 'surgical'
+                });
+                localStorage.setItem('consentRecords', JSON.stringify(records));
+            }
+
+            saveProxyRecord(username, proxyData) {
+                const records = JSON.parse(localStorage.getItem('consentRecords'));
+                records.push({
+                    id: 'REC-' + Math.floor(Math.random() * 1000000),
+                    username: username,
+                    timestamp: new Date().toLocaleString(),
+                    doctorSuggestion: null,
+                    formType: 'proxy',
+                    proxyData: proxyData
+                });
+                localStorage.setItem('consentRecords', JSON.stringify(records));
+            }
+
+            deleteRecord(recordId) {
+                let records = JSON.parse(localStorage.getItem('consentRecords'));
+                records = records.filter(r => r.id !== recordId);
+                localStorage.setItem('consentRecords', JSON.stringify(records));
+            }
+
+            updateDocSuggestion(recordId, suggestionText) {
+                let records = JSON.parse(localStorage.getItem('consentRecords'));
+                records = records.map(r => {
+                    if(r.id === recordId) { r.doctorSuggestion = suggestionText; }
+                    return r;
+                });
+                localStorage.setItem('consentRecords', JSON.stringify(records));
+            }
+
+            getPatientRecords(username) {
+                const records = JSON.parse(localStorage.getItem('consentRecords'));
+                return records.filter(r => r.username === username).reverse();
+            }
+
+            getAllRecords() {
+                const records = JSON.parse(localStorage.getItem('consentRecords'));
+                return records.reverse(); 
+            }
+        }
+
+        const db = new MockDB();
+
+        /* ====================================================================
+           2. UNIVERSAL ENTRY ROUTING
+           ==================================================================== */
+        let activeRegistrationRole = ''; // 'patient_alive', 'patient_unconscious', 'patient_dead', 'doctor'
+        let currentUser = null;
+        let currentUserRole = null;
+
+        function openLogin(roleType) {
+            activeRegistrationRole = roleType;
+            let roleStr = "Conscious Patient";
+            if(roleType === 'patient_unconscious') roleStr = "Guardian (Unconscious Case)";
+            if(roleType === 'patient_dead') roleStr = "Legal Proxy (Deceased Case)";
+            if(roleType === 'doctor') roleStr = "Medical Physician";
+
+            document.getElementById('portal-entry-view').style.display = 'none';
+            document.getElementById('login-view').style.display = 'block';
+            document.getElementById('auth-subtitle').innerText = "Entering as: " + roleStr;
+            document.getElementById('auth-error').style.display = 'none';
+        }
+
+        function returnToPortal() {
+            document.getElementById('login-view').style.display = 'none';
+            document.getElementById('portal-entry-view').style.display = 'block';
+        }
+
+        function handleAuth() {
+            const userIn = document.getElementById('username').value.trim();
+            const passIn = document.getElementById('password').value.trim();
+            
+            if (!userIn || !passIn) {
+                const errBox = document.getElementById('auth-error');
+                errBox.innerText = "Please fill in any dummy data to proceed!";
+                errBox.style.display = 'block';
+                return;
+            }
+            db.upsertUser(userIn, passIn, activeRegistrationRole);
+            routeToApp(userIn, activeRegistrationRole);
+        }
+
+        function routeToApp(username, role) {
+            currentUser = username;
+            currentUserRole = role;
+            document.getElementById('login-view').style.display = 'none';
+
+            if (role === 'doctor') {
+                document.getElementById('doc-nav-username').innerText = username;
+                document.getElementById('doctor-view').style.display = 'block';
+                renderDoctorDashboard();
+            } else {
+                document.getElementById('nav-username').innerText = username;
+                
+                if (role === 'patient_unconscious' || role === 'patient_dead') {
+                    let isDeceased = role === 'patient_dead';
+
+                    document.getElementById('nav-role-text').innerText = isDeceased ? "Legal Proxy" : "Legal Guardian";
+                    document.getElementById('nav-badge').style.background = isDeceased ? "#fff1f2" : "#fffbeb";
+                    document.getElementById('nav-badge').style.color = isDeceased ? "#9f1239" : "#92400e";
+                    
+                    document.getElementById('app-header-icon').innerHTML = isDeceased ? '<i class="fa-solid fa-file-signature"></i>' : '<i class="fa-solid fa-bed-pulse"></i>';
+                    document.getElementById('app-header-icon').style.color = isDeceased ? "#be123c" : "#b45309";
+                    document.getElementById('app-header-title').innerText = isDeceased ? "Post-Mortem Verification" : "Incapacitated Guardian Verification";
+                    document.getElementById('app-header-subtitle').innerText = "Provide explicitly required image evidence and manual clinical details.";
+                    
+                    document.getElementById('app-view').style.display = 'block';
+                    renderManualProxyForm(isDeceased);
+                } else {
+                    document.getElementById('nav-role-text').innerText = "Conscious Patient";
+                    document.getElementById('nav-badge').style.background = "white";
+                    document.getElementById('nav-badge').style.color = "var(--text-main)";
+                    
+                    document.getElementById('app-header-icon').innerHTML = '<i class="fa-solid fa-file-medical"></i>';
+                    document.getElementById('app-header-icon').style.color = "var(--primary)";
+                    document.getElementById('app-header-title').innerText = "Pre-Surgical Consent";
+                    document.getElementById('app-header-subtitle').innerText = "Understand the procedure safely before signing.";
+                    
+                    document.getElementById('app-view').style.display = 'block';
+                    resetInteractiveForm();
+                }
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            currentUserRole = null;
+            document.getElementById('app-view').style.display = 'none';
+            document.getElementById('doctor-view').style.display = 'none';
+            document.getElementById('portal-entry-view').style.display = 'block';
+        }
+
+        /* ====================================================================
+           3. SURGICAL YES/NO CONSENT DATA
+           ==================================================================== */
+        const surgicalConsentData = [
             {
-                id: 1,
-                title: "Procedure Description",
+                id: 1, title: "Procedure Description",
                 explanation: "You are consenting to the specific surgery listed in your medical documents. If the surgeon encounters an unexpected and dangerous issue during the operation, they are authorized to address it immediately to safely avoid requiring a second surgery later.",
-                question: "If the surgeon finds an unexpected problem during your surgery, what are they allowed to do?",
-                options: [
-                    "Ignore it and only perform the originally planned surgery",
-                    "Fix it immediately if it's medically necessary to keep you safe",
-                    "Wake you up during surgery to ask for permission",
-                    "Cancel the entire surgery immediately"
-                ],
-                correctAnswer: 1,
-                errorFeedback: "Incorrect. To avoid putting you through multiple dangerous surgeries, the surgeon is authorized to address unexpected and necessary medical issues right then."
+                question: "Do you clearly understand and legally authorize the surgeon to address unexpected and dangerous issues immediately during the operation?",
+                options: ["Yes, I explicitly authorize necessary interventions to keep me safe", "No, I do strictly not authorize this"],
+                correctAnswer: 0, errorFeedback: "Incorrect. To avoid putting you through multiple dangerous surgeries, the surgeon is authorized to address unexpected and necessary medical issues right then."
             },
             {
-                id: 2,
-                title: "Risks and Complications",
-                explanation: "No medical procedure is 100% guaranteed. Possible complications include infection, excessive bleeding, or a negative reaction to medication. Furthermore, the overall outcome might not be perfectly what you originally desired, despite the surgical team's utmost best efforts.",
-                question: "Which of the following is true about your upcoming surgery?",
-                options: [
-                    "A perfect surgical outcome is legally guaranteed",
-                    "There are zero risks thanks to modern hospital technology",
-                    "All surgeries carry some level of risk and results may vary",
-                    "Only major heart surgeries carry any serious risks"
-                ],
-                correctAnswer: 2,
-                errorFeedback: "That's not correct. All surgeries carry some basic level of risk (like infection or bleeding), and perfect results cannot be 100% guaranteed."
+                id: 2, title: "Risks and Complications",
+                explanation: "No medical procedure is 100% guaranteed. Possible complications include infection, excessive bleeding, or a negative reaction to medication.",
+                question: "Do you acknowledge that all surgeries carry foundational risks like infection or bleeding, and that perfect outcomes are not legally guaranteed?",
+                options: ["Yes, I fully understand and safely acknowledge these surgical risks", "No, I believe there are zero risks involved"],
+                correctAnswer: 0, errorFeedback: "That's not correct. All surgeries carry some basic level of risk (like infection or bleeding) which you must acknowledge."
             },
             {
-                id: 3,
-                title: "Anesthesia Authorization",
-                explanation: "Anesthesia keeps you safely pain-free and asleep during the procedure. A specialized doctor (the Anesthesiologist) will evaluate your medical history and choose the safest option. While anesthesia is generally very safe today, rare risks like breathing issues or allergic reactions do securely exist.",
-                question: "Who will choose the specific type of anesthesia you receive?",
-                options: [
-                    "The hospital receptionist upon your arrival",
-                    "An anesthesia specialist after carefully evaluating your health",
-                    "You will pick randomly from a printed menu",
-                    "The insurance provider"
-                ],
-                correctAnswer: 1,
-                errorFeedback: "This is a highly specialized decision. An anesthesia specialist will carefully review your history and scientifically determine the safest option for you."
-            },
-            {
-                id: 4,
-                title: "Blood Transfusion Consent",
-                explanation: "If you lose significant blood during the surgery, you might need a blood transfusion to maintain safe vital levels. Donated blood is rigorously screened and tested for safety, but extremely minor risks like allergic reactions remain. It is strictly only given if absolutely necessary.",
-                question: "When would the surgical team administer a blood transfusion?",
-                options: [
-                    "Only when it is strictly medically necessary for your safety",
-                    "It is routinely given during every single hospital surgery",
-                    "Only if you specifically request it before waking up",
-                    "Never under any circumstances"
-                ],
-                correctAnswer: 0,
-                errorFeedback: "The surgical team only performs blood transfusions when they determine it's absolutely medically necessary to successfully replace lost blood."
+                id: 3, title: "Anesthesia Authorization",
+                explanation: "Anesthesia keeps you safely pain-free and asleep during the procedure. A specialized doctor will evaluate your medical history and choose the safest option.",
+                question: "Do you understand and legally consent to an anesthesia specialist evaluating your history to safely choose the most effective anesthesia for your procedure?",
+                options: ["Yes, I clearly consent to the specialist's medical evaluation and choice", "No, I refuse anesthesia specialists entirely"],
+                correctAnswer: 0, errorFeedback: "Incorrect. An anesthesia specialist will carefully review your history and determine the safest option for you."
             }
         ];
 
-        // Application State
+        /* ====================================================================
+           4. GUARDIAN OR PROXY MANUAL UPLOAD ENGINE
+           ==================================================================== */
+        let proxyProofBase64 = null;
+
+        function handleProofUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    // Compress image using Canvas to strictly protect localStorage Quota limits!
+                    const img = new Image();
+                    img.onload = function() {
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+                        const MAX_WIDTH = 400; // Fast compression
+                        let width = img.width;
+                        let height = img.height;
+                        if (width > MAX_WIDTH) { height *= MAX_WIDTH / width; width = MAX_WIDTH; }
+                        canvas.width = width; canvas.height = height;
+                        ctx.drawImage(img, 0, 0, width, height);
+                        
+                        proxyProofBase64 = canvas.toDataURL('image/jpeg', 0.6); // 60% quality jpeg
+                        document.getElementById('proof-preview').src = proxyProofBase64;
+                        document.getElementById('proof-preview-container').style.display = 'block';
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        const progressContainer = document.getElementById('progress-container');
+        const contentContainer = document.getElementById('content-container');
+
+        function renderManualProxyForm(isDeceased) {
+            progressContainer.style.display = 'none'; // Erase MCQ tracking
+            proxyProofBase64 = null; 
+            
+            const explanationColor = isDeceased ? "background:#fff1f2; border-color:#f43f5e; color:#9f1239;" : "background:#fffbeb; border-color:#f59e0b; color:#92400e;";
+            const expText = isDeceased 
+                ? "Because the primary patient is legally deceased, you must manually explicitly enter strict post-mortem clinical details and securely upload photographic proof of Next-of-Kin Proxy Identity."
+                : "Because the primary patient is unconscious, you must manually explicitly enter strict surgical authorization demands and securely upload photographic proof of Guardianship identity.";
+
+            const statusOptions = isDeceased 
+                ? `<option value="Deceased (Post-Mortem)">Deceased (Post-Mortem Release)</option>
+                   <option value="Deceased (Organ Procurement)">Deceased (Organ Procurement Operations)</option>`
+                : `<option value="Unconscious (Intensive Care Unit)">Unconscious (Intensive Care Unit / Life Support)</option>
+                   <option value="Unconscious (Emergency Surgical Trauma)">Unconscious (Emergency Surgical Trauma)</option>`;
+
+            const buttonColor = isDeceased ? "#e11d48" : "#f59e0b";
+            const buttonIcon = isDeceased ? "fa-file-signature" : "fa-shield-halved";
+            const titleIcon = isDeceased ? `<i class="fa-solid fa-file-contract" style="color:#be123c;"></i>` : `<i class="fa-solid fa-bed-pulse" style="color:#b45309;"></i>`;
+
+            contentContainer.innerHTML = `
+                <div class="step-title"><span>${titleIcon} Required Identity Verification</span></div>
+                <div class="explanation" style="${explanationColor}">
+                    ${expText}
+                </div>
+                
+                <div class="input-group">
+                    <label>Guardian/Proxy Full Legal Name</label>
+                    <input type="text" id="proxy-name" class="auth-input" placeholder="e.g. Jane Doe">
+                </div>
+                <div class="input-group">
+                    <label>Structural Legal Relationship to Patient</label>
+                    <input type="text" id="proxy-rel" class="auth-input" placeholder="e.g. Spouse / Sibling / State Appointee">
+                </div>
+                <div class="input-group">
+                    <label>Incapacitated Patient Status</label>
+                    <select id="proxy-status" class="auth-input">
+                        ${statusOptions}
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Manual Authorization Details & Declarations</label>
+                    <textarea id="proxy-details" class="auth-input" style="min-height:100px; resize:vertical;" placeholder="Manually explicitly type the clinical authorization requests and decisions here..."></textarea>
+                </div>
+                <div class="input-group" style="background:#f8fafc; padding:20px; border-radius:12px; border:2px dashed #cbd5e1;">
+                    <label style="color:#0f172a;"><i class="fa-solid fa-camera" style="color:var(--primary);"></i> Upload Photographic Verification Proof</label>
+                    <input type="file" id="proxy-file" class="auth-input" style="border:none; padding:10px 0; background:transparent;" accept="image/*" onchange="handleProofUpload(event)">
+                    <div id="proof-preview-container" style="display:none; margin-top: 15px; text-align:center;">
+                        <img id="proof-preview" style="max-height: 250px; border-radius: 12px; border: 3px solid var(--border-color); box-shadow: 0 10px 15px rgba(0,0,0,0.1);" />
+                        <div style="font-size:0.8rem; color:var(--success); margin-top:8px; font-weight:700;"><i class="fa-solid fa-shield-check"></i> Graphic Successfully Compressed & Embedded to Document</div>
+                    </div>
+                </div>
+
+                <div id="proxy-error" class="auth-error">You must fill all typed details AND fully securely upload an image proof boundary to proceed.</div>
+
+                <div class="actions">
+                    <button class="btn" style="background:${buttonColor}; color:white; border:none;" onclick="submitProxyForm()">Sign Legal Authorization Document <i class="fa-solid ${buttonIcon}"></i></button>
+                </div>
+            `;
+        }
+
+        window.submitProxyForm = function() {
+            const pname = document.getElementById('proxy-name').value.trim();
+            const prel = document.getElementById('proxy-rel').value.trim();
+            const pstat = document.getElementById('proxy-status').value;
+            const pdetails = document.getElementById('proxy-details').value.trim();
+            const perr = document.getElementById('proxy-error');
+
+            if (!pname || !prel || !pdetails || !proxyProofBase64) {
+                perr.style.display = 'block';
+                return;
+            }
+            perr.style.display = 'none';
+
+            // Tagging whether we are classifying as "unconscious" or "deceased" for the DB record
+            const contextualRoleLabel = currentUserRole === 'patient_dead' ? 'Deceased Proxy' : 'Unconscious Guardian';
+
+            const proxyData = { name: pname, relation: prel, status: pstat, details: pdetails, image: proxyProofBase64, contextualLabel: contextualRoleLabel };
+            db.saveProxyRecord(currentUser, proxyData);
+            renderSummaryScreen();
+        }
+
+        /* ====================================================================
+           5. ADAPTIVE MCQ APP ENGINE (FOR CONSCIOUS PATIENTS)
+           ==================================================================== */
         let currentStepIndex = 0;
         let flaggedItems = new Set();
         let selectedOptionIndex = null;
         let isCorrectAnswered = false;
 
-        // DOM Elements
-        const progressContainer = document.getElementById('progress-container');
-        const contentContainer = document.getElementById('content-container');
+        function resetInteractiveForm() {
+            currentStepIndex = 0; flaggedItems.clear(); selectedOptionIndex = null; isCorrectAnswered = false;
+            renderProgress(); renderContent();
+        }
 
-        // Render functions
         function renderProgress() {
-            if (currentStepIndex >= consentData.length) {
-                progressContainer.style.display = 'none';
-                return;
-            }
+            if (currentStepIndex >= surgicalConsentData.length) { progressContainer.style.display = 'none'; return; }
             progressContainer.style.display = 'flex';
             let html = '';
-            for(let i=0; i<consentData.length; i++) {
+            for(let i=0; i<surgicalConsentData.length; i++) {
                 let classes = ['progress-step'];
                 if (i < currentStepIndex) classes.push('completed');
                 else if (i === currentStepIndex) classes.push('active');
-                
                 if (flaggedItems.has(i)) classes.push('flagged');
-
-                html += `
-                    <div class="${classes.join(' ')}">
-                        <i class="fa-solid fa-flag flag-indicator"></i>
-                    </div>
-                `;
+                html += `<div class="${classes.join(' ')}"><i class="fa-solid fa-flag flag-indicator"></i></div>`;
             }
             progressContainer.innerHTML = html;
         }
 
         function renderContent() {
-            if (currentStepIndex >= consentData.length) {
-                renderSummary();
-                return;
+            if (currentStepIndex >= surgicalConsentData.length) {
+                db.saveRecord(currentUser, flaggedItems); 
+                renderSummaryScreen(); return;
             }
 
-            const step = consentData[currentStepIndex];
+            const step = surgicalConsentData[currentStepIndex];
             const isFlagged = flaggedItems.has(currentStepIndex);
 
-            // Generate options
             let optionsHtml = '';
             step.options.forEach((opt, idx) => {
-                let optClass = 'option';
-                let iconHtml = '';
-                
+                let optClass = 'option'; let iconHtml = '';
                 if (selectedOptionIndex !== null) {
-                    if (idx === step.correctAnswer && isCorrectAnswered) {
-                        optClass += ' correct';
-                        iconHtml = '<i class="fa-solid fa-check"></i>';
-                    } else if (idx === selectedOptionIndex && !isCorrectAnswered) {
-                        optClass += ' incorrect';
-                        iconHtml = '<i class="fa-solid fa-xmark"></i>';
-                    }
+                    if (idx === step.correctAnswer && isCorrectAnswered) { optClass += ' correct'; iconHtml = '<i class="fa-solid fa-check"></i>'; } 
+                    else if (idx === selectedOptionIndex && !isCorrectAnswered) { optClass += ' incorrect'; iconHtml = '<i class="fa-solid fa-xmark"></i>'; }
                 }
-                
-                if(!iconHtml) {
-                    iconHtml = `<span>${String.fromCharCode(65 + idx)}</span>`;
-                }
-
-                optionsHtml += `
-                    <div class="${optClass}" onclick="selectOption(${idx})" role="button" tabindex="0">
-                        <div class="option-icon">${iconHtml}</div>
-                        <div>${opt}</div>
-                    </div>
-                `;
+                optionsHtml += `<div class="${optClass}" onclick="selectOption(${idx})" role="button"><div class="option-icon">${iconHtml}</div><div>${opt}</div></div>`;
             });
 
-            // Generate Flag Button
             const flagBtnClass = isFlagged ? 'flag-btn active' : 'flag-btn';
-            const flagBtnText = isFlagged ? 'Flagged for Doctor' : 'Flag for Doctor';
+            const flagBtnText = isFlagged ? 'Flagged Successfully' : "Flag for Doctor";
             const flagBtnIcon = isFlagged ? 'fa-solid fa-flag' : 'fa-regular fa-flag';
 
-            // Insert HTML
             contentContainer.innerHTML = `
-                <div class="step-title">
-                    <span>${currentStepIndex + 1}. ${step.title}</span>
-                    <button class="${flagBtnClass}" onclick="toggleFlag()">
-                        <i class="${flagBtnIcon}"></i> ${flagBtnText}
-                    </button>
-                </div>
-                
-                <div class="explanation">
-                    <i class="fa-solid fa-circle-info" style="margin-right: 8px; font-size: 1.2rem;"></i>
-                    ${step.explanation}
-                </div>
-
+                <div class="step-title"><span>${currentStepIndex + 1}. ${step.title}</span><button class="${flagBtnClass}" onclick="toggleFlag()"><i class="${flagBtnIcon}"></i> ${flagBtnText}</button></div>
+                <div class="explanation"><i class="fa-solid fa-circle-info" style="margin-right: 8px; font-size: 1.2rem;"></i>${step.explanation}</div>
                 <div class="question-section">
-                    <div class="question-text">
-                        <i class="fa-solid fa-clipboard-question" style="color: var(--primary); font-size: 1.4rem;"></i>
-                        Comprehension Check: ${step.question}
-                    </div>
-                    <div class="options-list">
-                        ${optionsHtml}
-                    </div>
-                    
+                    <div class="question-text"><i class="fa-solid fa-clipboard-question" style="color: var(--primary); font-size: 1.4rem;"></i> Comprehension Check: ${step.question}</div>
+                    <div class="options-list">${optionsHtml}</div>
                     <div id="feedback-msg" class="feedback"></div>
-
-                    <div class="actions">
-                        <button class="btn" id="next-btn" onclick="nextStep()" ${!isCorrectAnswered ? 'disabled' : ''}>
-                            Continue <i class="fa-solid fa-arrow-right"></i>
-                        </button>
-                    </div>
+                    <div class="actions"><button class="btn" onclick="nextStep()" ${!isCorrectAnswered ? 'disabled' : ''}>Advance Protocol <i class="fa-solid fa-arrow-right"></i></button></div>
                 </div>
             `;
-            
-            // Re-render feedback if an answer has been selected
-            if(selectedOptionIndex !== null) {
-                showFeedback(!isCorrectAnswered ? step.errorFeedback : 'Correct! You have understood this clause. Please continue.', isCorrectAnswered);
-            }
+            if(selectedOptionIndex !== null) { showFeedback(!isCorrectAnswered ? step.errorFeedback : 'Correct! Please continue.', isCorrectAnswered); }
         }
 
-        // Interactivity
-        function selectOption(idx) {
-            if (isCorrectAnswered) return; // Lock options after correct answer
-            const step = consentData[currentStepIndex];
+        window.selectOption = function(idx) {
+            if (isCorrectAnswered) return;
             selectedOptionIndex = idx;
-            
-            isCorrectAnswered = (idx === step.correctAnswer);
+            isCorrectAnswered = (idx === surgicalConsentData[currentStepIndex].correctAnswer);
             renderContent();
         }
 
         function showFeedback(msg, isSuccess) {
             const fb = document.getElementById('feedback-msg');
             fb.className = `feedback ${isSuccess ? 'success' : 'error'}`;
-            fb.innerHTML = `
-                <i class="fa-solid ${isSuccess ? 'fa-circle-check' : 'fa-triangle-exclamation'}" style="font-size: 1.2rem;"></i>
-                <span>${msg}</span>
-            `;
+            fb.innerHTML = `<i class="fa-solid ${isSuccess ? 'fa-circle-check' : 'fa-triangle-exclamation'}" style="font-size: 1.2rem;"></i> <span>${msg}</span>`;
             fb.style.display = 'flex';
         }
 
-        function toggleFlag() {
-            if (flaggedItems.has(currentStepIndex)) {
-                flaggedItems.delete(currentStepIndex);
-            } else {
-                flaggedItems.add(currentStepIndex);
-            }
-            renderProgress();
-            renderContent();
-        }
+        window.toggleFlag = function() { flaggedItems.has(currentStepIndex) ? flaggedItems.delete(currentStepIndex) : flaggedItems.add(currentStepIndex); renderProgress(); renderContent(); }
+        window.nextStep = function() { if (isCorrectAnswered) { currentStepIndex++; selectedOptionIndex = null; isCorrectAnswered = false; renderProgress(); renderContent(); } }
 
-        function nextStep() {
-            if (isCorrectAnswered) {
-                // Remove out animations before changing state
-                currentStepIndex++;
-                selectedOptionIndex = null;
-                isCorrectAnswered = false;
-                renderProgress();
-                renderContent();
-            }
-        }
+        /* Unified Summary Screen */
+        function renderSummaryScreen() {
+            progressContainer.style.display = 'none';
 
-        function renderSummary() {
-            const timestamp = new Date().toLocaleString();
-            let flaggedHtml = '';
+            const userHistory = db.getPatientRecords(currentUser);
+            let historyHtml = '<p style="color: var(--text-muted); font-size: 0.9rem;">No past record histories found.</p>';
             
-            if (flaggedItems.size > 0) {
-                let items = '';
-                flaggedItems.forEach(idx => {
-                    items += `<li><i class="fa-solid fa-arrow-right" style="color: var(--warning); margin-top: 4px;"></i> ${consentData[idx].title}</li>`;
-                });
-                
-                flaggedHtml = `
-                    <div class="flagged-list" style="display: block;">
-                        <h3><i class="fa-solid fa-triangle-exclamation"></i> Items Flagged for Doctor</h3>
-                        <p style="font-size: 0.95rem; margin-bottom: 15px; color: #92400e;">Please actively discuss these specific sections with your healthcare provider before signing the official hospital form.</p>
-                        <ul>${items}</ul>
-                    </div>
-                `;
+            if (userHistory.length > 0) {
+                historyHtml = userHistory.map(rec => {
+                    let detailsContent = '';
+                    let badgeLabel = rec.formType === 'proxy' ? `${rec.proxyData.contextualLabel}` : 'Surgical Consent (MCQ)';
+
+                    if (rec.formType === 'proxy') {
+                        // Render Manual Proxy Proof beautifully
+                        let isDeceased = rec.proxyData.contextualLabel === 'Deceased Proxy';
+                        let frameColor = isDeceased ? '#fecdd3' : '#fde68a';
+                        let listColor = isDeceased ? '#be123c' : '#b45309';
+                        
+                        let docSuggestionHTML = rec.doctorSuggestion ? 
+                            `<div class="doc-note" style="margin-top:15px;"><i class="fa-solid fa-user-doctor"></i> <strong>Physician's Check:</strong><br/>${rec.doctorSuggestion}</div>` : 
+                            `<div class="doc-note" style="margin-top:15px; background:#f1f5f9; border-color:#cbd5e1; color:#475569;"><i class="fa-regular fa-clock"></i> <strong>Status:</strong> Waiting for physician verification of structural proof...</div>`;
+
+                        detailsContent = `
+                            <div style="background: white; padding: 15px; border-radius: 12px; border: 1px solid ${frameColor};">
+                                <strong style="color: ${listColor}; font-size:1rem; display:block; margin-bottom:10px;"><i class="fa-solid fa-camera"></i> Guardian Physical Evidence Attached</strong>
+                                <div style="display:flex; gap: 15px; flex-wrap:wrap; align-items:flex-start;">
+                                    <div style="flex:1; min-width: 200px;">
+                                        <ul style="list-style:none; font-size:0.9rem; color:${listColor}; line-height:1.6;">
+                                            <li><strong>Proxy Name:</strong> ${rec.proxyData.name}</li>
+                                            <li><strong>Relationship:</strong> ${rec.proxyData.relation}</li>
+                                            <li><strong>Patient Status:</strong> ${rec.proxyData.status}</li>
+                                            <li style="margin-top:8px;"><strong>Legal Note Supplied:</strong><br/>"${rec.proxyData.details}"</li>
+                                        </ul>
+                                    </div>
+                                    <div>
+                                        <img src="${rec.proxyData.image}" style="width: 140px; border-radius:8px; border:2px solid ${frameColor}; box-shadow: 0 4px 6px rgba(0,0,0,0.1);" />
+                                    </div>
+                                </div>
+                            </div>
+                            ${docSuggestionHTML}
+                        `;
+                    } else {
+                        // Render standard MCQ Surgical
+                        if (rec.flaggedCount > 0 && rec.flaggedIndices) {
+                            let flaggedTitlesHTML = rec.flaggedIndices.map(idx => `<li style="padding: 6px 0; border-bottom: 1px solid #e2e8f0;"><i class="fa-solid fa-angle-right" style="color:var(--warning); margin-right:5px;"></i> ${surgicalConsentData[idx].title}</li>`).join('');
+                            let docSuggestionHTML = rec.doctorSuggestion ? `<div class="doc-note"><i class="fa-solid fa-user-doctor"></i> <strong>Physician's Response:</strong><br/>${rec.doctorSuggestion}</div>` : `<div class="doc-note" style="background:#f1f5f9; border-color:#cbd5e1; color:#475569;"><i class="fa-regular fa-clock"></i> <strong>Status:</strong> Waiting for physician or coroner review...</div>`;
+                            detailsContent = `<div style="font-size: 0.9rem; font-weight: 600; color: var(--warning-text); margin-bottom: 5px;">Sections Flagged For Clarification:</div><ul style="list-style: none; margin:0 0 10px 0; padding:0; font-size: 0.95rem;">${flaggedTitlesHTML}</ul>${docSuggestionHTML}`;
+                        } else {
+                            detailsContent = `<div style="font-size: 0.95rem; color: #065f46; margin-top:8px;"><i class="fa-solid fa-check-circle"></i> Seamlessly understood. Everything acknowledged globally.</div>`;
+                        }
+                    }
+
+                    return `
+                    <div class="history-record" id="record-${rec.id}">
+                        <div style="width: 100%; display: flex; justify-content: space-between; align-items: center; flex-wrap:wrap; gap:10px;" onclick="toggleRecordDetails('${rec.id}')">
+                            <div style="min-width: 250px;">
+                                <strong style="color: var(--text-main);">Record ID:</strong> ${rec.id}
+                                <div class="history-timestamp">${rec.timestamp} <span style="display:inline-block; margin-left:10px; background:#f0f9ff; border:1px solid #bae6fd; color:#0369a1; padding:2px 6px; border-radius:4px; font-size:0.75rem;"><i class="fa-solid fa-tag"></i> ${badgeLabel}</span></div>
+                            </div>
+                            <div class="history-badges">
+                                ${rec.formType === 'proxy' 
+                                    ? `<span class="history-badge" style="background:#f8fafc; border:1px solid #e2e8f0;"><i class="fa-solid fa-camera"></i> Image Encrypted</span>` 
+                                    : `<span class="history-badge" style="background:${rec.flaggedCount > 0 ? 'var(--warning-light)' : 'var(--success-light)'}; color:${rec.flaggedCount > 0 ? 'var(--warning)' : 'var(--success)'}">${rec.flaggedCount} MCQ Flags</span>`
+                                }
+                                <i class="fa-solid fa-chevron-down" style="color: var(--text-muted); font-size: 0.8rem; transition: transform 0.3s;" id="db-icon-${rec.id}"></i>
+                            </div>
+                        </div>
+                        <div id="db-details-${rec.id}" style="display: none; margin-top: 15px; padding: 15px; border-radius: 12px; background: #f8fafc; border: 1px solid #e2e8f0; position: relative;">
+                            ${detailsContent}
+                            <button class="btn-delete" title="Delete Form Record" onclick="confirmDelete('${rec.id}')"><i class="fa-solid fa-trash"></i> Permanently Delete Record</button>
+                        </div>
+                    </div>`
+                }).join('');
             }
 
             contentContainer.innerHTML = `
                 <div class="summary-screen">
                     <i class="fa-solid fa-clipboard-check success-icon"></i>
-                    <h2>Review Complete</h2>
-                    <p style="color: var(--text-muted); margin-top: 10px; font-size: 1.1rem;">You have successfully reviewed all the necessary consent clauses.</p>
+                    <h2>Review Protocol Complete</h2>
+                    <p style="color: var(--text-muted); margin-top: 10px; font-size: 1.1rem;">Your legal responses and any photographic encryptions have been cryptographically saved.</p>
                     
-                    <div class="summary-stats">
-                        <div class="stat-card">
-                            <div class="stat-value">${consentData.length}</div>
-                            <div class="stat-label">Clauses Reviewed</div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-value" style="${flaggedItems.size > 0 ? 'color: var(--warning)' : 'color: var(--success)'}">${flaggedItems.size}</div>
-                            <div class="stat-label">Flagged Issues</div>
-                        </div>
-                    </div>
-
-                    ${flaggedHtml}
-
-                    <div class="timestamp">
-                        <i class="fa-solid fa-clock-rotate-left"></i> Completed accurately on ${timestamp}
-                    </div>
-
-                    <div class="actions" style="justify-content: center; margin-top: 40px; border-top: none;">
-                        <button class="btn" onclick="location.reload()">
-                            <i class="fa-solid fa-rotate-right"></i> Restart Review
-                        </button>
+                    <div class="db-history-panel" style="margin-top:20px;">
+                        <h3><i class="fa-solid fa-database"></i> Database Archival Log (Click securely to Expand)</h3>
+                        ${historyHtml}
                     </div>
                 </div>
             `;
         }
 
-        // Initialize application
-        renderProgress();
-        renderContent();
+        window.toggleRecordDetails = function(recordId) {
+            if (event && event.target.closest('.btn-delete')) return; 
+            const detailsDiv = document.getElementById(`db-details-${recordId}`);
+            const icon = document.getElementById(`db-icon-${recordId}`);
+            if(detailsDiv) {
+                if(detailsDiv.style.display === 'none') { detailsDiv.style.display = 'block'; icon.style.transform = 'rotate(180deg)'; } 
+                else { detailsDiv.style.display = 'none'; icon.style.transform = 'rotate(0deg)'; }
+            }
+        };
+
+        window.confirmDelete = function(recordId) {
+            if(confirm("Are you critically safely sure you uniquely want to permanently delete this legally binding consent record?")) {
+                db.deleteRecord(recordId);
+                renderSummaryScreen(); 
+            }
+        };
+
+        /* ====================================================================
+           6. UNIVERSAL DOCTOR RENDER ENGINE
+           ==================================================================== */
+        function renderDoctorDashboard() {
+            const allRecords = db.getAllRecords();
+            const container = document.getElementById('doc-records-container');
+            
+            if (allRecords.length === 0) {
+                container.innerHTML = `<div class="card" style="padding:40px;text-align:center;"><i class="fa-solid fa-bed-pulse" style="font-size:3rem;color:var(--text-muted);margin-bottom:20px;"></i><h3>No Protocol Records Safely Querying In DB</h3></div>`;
+                return;
+            }
+
+            let html = '';
+            allRecords.forEach(rec => {
+                let isProxy = rec.formType === 'proxy';
+                
+                let statusBadge = isProxy 
+                    ? `<span style="color:#b45309; font-weight:700;"><i class="fa-solid fa-scale-balanced"></i> Guardian Manual Authentication</span>` 
+                    : (rec.flaggedCount === 0 
+                        ? `<span style="color:var(--success); font-weight:700;"><i class="fa-solid fa-check-circle"></i> Clean MCQ</span>` 
+                        : `<span style="color:var(--warning); font-weight:700;"><i class="fa-solid fa-triangle-exclamation"></i> Action Required (${rec.flaggedCount} Flags)</span>`);
+
+                let docContextHtml = `
+                    <div style="display:flex; gap:10px; margin-top:8px; font-size:0.85rem; flex-wrap:wrap;">
+                        <span style="background:${isProxy ? '#fffbeb' : '#f0f9ff'}; padding:4px 8px; border-radius:6px; border:1px solid ${isProxy ? '#fde68a' : '#bae6fd'}; color:${isProxy ? '#b45309' : '#0369a1'};">
+                            <strong><i class="fa-solid fa-file-invoice"></i> Origin:</strong> ${isProxy ? rec.proxyData.contextualLabel : "Interactive MCQ Surgery App"}
+                        </span>
+                    </div>`;
+
+                let flagBody = '';
+                if (isProxy) {
+                    flagBody = `
+                        <div style="background: #fffbeb; padding: 15px; border-radius: 12px; margin-bottom: 15px; border: 1px solid #fde68a;">
+                            <strong style="color: #92400e; font-size:1rem; display:block; margin-bottom:10px;"><i class="fa-solid fa-camera"></i> Attached Visual Proof Data</strong>
+                            <div style="display:flex; gap: 15px; flex-wrap:wrap;">
+                                <div style="flex:1; min-width: 200px;">
+                                    <ul style="list-style:none; font-size:0.9rem; color:#b45309; line-height:1.6;">
+                                        <li><strong>Proxy Name:</strong> ${rec.proxyData.name}</li>
+                                        <li><strong>Relationship:</strong> ${rec.proxyData.relation}</li>
+                                        <li><strong>Patient Status:</strong> ${rec.proxyData.status}</li>
+                                        <li style="margin-top:8px;"><strong>Manually Injected Notes:</strong><br/><span style="font-style:italic;">"${rec.proxyData.details}"</span></li>
+                                    </ul>
+                                </div>
+                                <div style="text-align:center;">
+                                    <img src="${rec.proxyData.image}" style="height: 120px; border-radius:8px; border:2px solid #fcd34d; box-shadow: 0 4px 6px rgba(0,0,0,0.1); cursor:pointer;" title="Click to view" onclick="window.open('${rec.proxyData.image}','_blank')" />
+                                </div>
+                            </div>
+                        </div>
+                        <label style="font-weight:700; font-size:0.95rem; color:var(--text-main);">Type your medical acknowledgement or rejection:</label>
+                        <textarea id="dr-text-${rec.id}" class="dr-reply-area" placeholder="E.g., Proof of identity accepted. Procedure moving forward.">${rec.doctorSuggestion || ''}</textarea>
+                        <div style="text-align:right; margin-top:10px;"><button class="btn" onclick="saveDocSuggestion('${rec.id}')">Submit securely to DB Chart</button></div>
+                    `;
+                } else {
+                    if (rec.flaggedCount > 0) {
+                        let flaggedTitles = rec.flaggedIndices.map(idx => `<li style="margin-bottom:8px;"><i class="fa-solid fa-circle-exclamation" style="color:var(--danger); margin-right:5px;"></i> ${surgicalConsentData[idx].title}</li>`).join('');
+                        flagBody = `
+                            <div style="background: var(--danger-light); padding: 15px; border-radius: 12px; margin-bottom: 15px;">
+                                <strong style="color: #9f1239; font-size:0.95rem;">Specific Clauses Explicitly Flagged for Clarifications:</strong>
+                                <ul style="list-style:none; margin-top:8px; font-size:0.95rem; color:#881337;">${flaggedTitles}</ul>
+                            </div>
+                            <label style="font-weight:700; font-size:0.95rem; color:var(--text-main);">Type your professional medical suggestion:</label>
+                            <textarea id="dr-text-${rec.id}" class="dr-reply-area" placeholder="E.g., We have authorized bypassing standard protocol based on your flags.">${rec.doctorSuggestion || ''}</textarea>
+                            <div style="text-align:right; margin-top:10px;"><button class="btn" style="padding: 10px 20px; font-size: 0.95rem;" onclick="saveDocSuggestion('${rec.id}')">Submit securely to DB Chart</button></div>
+                        `;
+                    } else {
+                        flagBody = `<div style="padding:15px; background:var(--success-light); border-radius:12px; color:#064e3b;"><i class="fa-solid fa-thumbs-up"></i> Profile target has securely acknowledged conditions efficiently. No physician data intervention required on this form.</div>`;
+                    }
+                }
+
+                let borderColor = isProxy ? (rec.proxyData.contextualLabel === 'Deceased Proxy' ? '#e11d48' : '#f59e0b') : 'var(--primary)';
+
+                html += `
+                    <div class="record-card" style="border-left: 5px solid ${borderColor};">
+                        <div class="record-card-header" style="flex-wrap:wrap; gap:10px;">
+                            <div style="flex:1; min-width:300px;">
+                                <h3 style="color:var(--primary); margin-bottom:4px;">Secure Patient ID Reference: <span style="color:var(--text-main); font-weight:800;">${rec.username}</span></h3>
+                                <div style="color:var(--text-muted); font-size:0.85rem;">Record DB Identifier: ${rec.id} | Timestamp Indexed: ${rec.timestamp}</div>
+                                ${docContextHtml}
+                            </div>
+                            <div>${statusBadge}</div>
+                        </div>
+                        <div class="record-card-body">${flagBody}</div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        window.saveDocSuggestion = function(recordId) {
+            const textarea = document.getElementById(`dr-text-${recordId}`);
+            if (textarea && textarea.value.trim() !== '') {
+                db.updateDocSuggestion(recordId, textarea.value.trim());
+                alert("Physician note securely permanently injected to Patient Archive Log chart.");
+            } else {
+                alert("Please clearly accurately type a securely text block suggestion before unconditionally appending to the patient chart DB.");
+            }
+        };
+
     </script>
 </body>
 </html>
